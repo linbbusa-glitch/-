@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas for Arwen</title>
+    
+    <!-- Google Fonts: Elegant Calligraphy and Serifs -->
+    <link href="https://fonts.googleapis.com/css2?family=Allura&family=Alex+Brush&family=Great+Vibes&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold-env: #C9A860;
+            --gold-dark: #B89656;
+            --burgundy: #8B3A3A;
+            --ribbon-red: #B85450;
+            --cream-bg: #FAF9F6;
+            --pine-green: #2F5233;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #1a1a1a;
+            overflow-x: hidden;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- SNOWFLAKE ANIMATION --- */
+        #snowflakes-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            user-select: none;
+            z-index: 1000;
+            filter: drop-shadow(0 0 2px rgba(255,255,255,0.8));
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- SCREEN 1: ENVELOPE --- */
+        #envelope-screen {
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease-in-out, visibility 1s;
+        }
+
+        .christmas-tree-background {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1543589077-47d81606c1bf?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            filter: blur(6px) brightness(0.7);
+            transform: scale(1.1);
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            perspective: 1000px;
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .envelope {
+            width: 350px;
+            height: 250px;
+            background: var(--gold-env);
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-radius: 4px;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 1px, rgba(255,255,255,0.05) 1px, rgba(255,255,255,0.05) 2px);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0; width: 0; height: 0;
+            border-left: 175px solid transparent;
+            border-right: 175px solid transparent;
+            border-top: 130px solid var(--gold-dark);
+            z-index: 3;
+            transform-origin: top;
+            transition: transform 0.8s ease-in-out;
+        }
+
+        .envelope-body {
+            position: absolute;
+            bottom: 0; width: 0; height: 0;
+            border-left: 175px solid transparent;
+            border-right: 175px solid transparent;
+            border-bottom: 125px solid var(--gold-env);
+            z-index: 2;
+        }
+
+        .card-peek {
+            position: absolute;
+            top: 10px; left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 200px;
+            background: white;
+            z-index: 1;
+            transition: transform 0.8s ease-in-out;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Ribbon on Envelope */
+        .env-ribbon-bow {
+            position: absolute;
+            top: 40px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .open-hint {
+            position: absolute;
+            bottom: 15%;
+            color: #fff;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* --- TRANSITION STATE --- */
+        #envelope-screen.opened .envelope-flap { transform: rotateX(180deg); z-index: 0; }
+        #envelope-screen.opened .card-peek { transform: translate(-50%, -150px); }
+        #envelope-screen.hidden { opacity: 0; visibility: hidden; }
+
+        /* --- SCREEN 2: MAIN CARD --- */
+        #card-screen {
+            display: none;
+            background-color: var(--cream-bg);
+            min-height: 100vh;
+            width: 100%;
+            padding: 40px 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .card-background-illustration {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background: url('https://www.transparenttextures.com/patterns/pinstriped-suit.png');
+            opacity: 0.05;
+            pointer-events: none;
+        }
+
+        .tree-watermark {
+            position: fixed;
+            bottom: 0; right: 0;
+            font-size: 20rem;
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        .card-content {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .handwritten-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3rem, 10vw, 4.5rem);
+            color: var(--burgundy);
+            margin-bottom: 40px;
+            opacity: 0;
+        }
+
+        /* Photo with Ribbon */
+        .photo-section {
+            position: relative;
+            margin: 40px auto;
+            display: inline-block;
+            opacity: 0;
+        }
+
+        .photo-container {
+            position: relative;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 2px;
+        }
+
+        .main-photo {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            max-height: 400px;
+        }
+
+        /* 3D Ribbon & Bow */
+        .ribbon-wrapper {
+            position: absolute;
+            top: 25%;
+            left: -10px;
+            right: -10px;
+            height: 60px;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .ribbon-horizontal {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #D67070 0%, #B85450 30%, #A0403C 70%, #8B3838 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.3);
+        }
+
+        .bow-3d {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 50px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+        }
+
+        .bow-loop {
+            position: absolute;
+            width: 60px; height: 50px;
+            background: radial-gradient(circle at center, #D67070, #B85450);
+            border-radius: 50% 50% 0 50%;
+            left: 0; transform: rotate(-10deg);
+        }
+        .bow-loop.right {
+            left: auto; right: 0;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(10deg);
+        }
+        .bow-center {
+            position: absolute;
+            width: 25px; height: 30px;
+            background: #A0403C;
+            border-radius: 5px;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        /* Message Section */
+        .message-section {
+            margin-top: 30px;
+            min-height: 120px;
+        }
+
+        .typewriter-text {
+            font-family: 'Alex Brush', cursive;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            color: #2c2c2c;
+            margin-bottom: 15px;
+        }
+
+        .typing-cursor {
+            border-right: 2px solid var(--burgundy);
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .subtitle-text {
+            font-size: 1.2rem;
+            color: var(--burgundy);
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        /* Music Control */
+        .music-control {
+            position: fixed;
+            top: 20px; right: 20px;
+            z-index: 2000;
+            background: white;
+            border: none;
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+
+        /* Simple Decorations */
+        .decor {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Animations for Phase 2 */
+        .fade-in-up {
+            animation: fadeInUp 1s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .envelope { width: 300px; height: 215px; }
+            .envelope-flap { border-left-width: 150px; border-right-width: 150px; }
+            .card-peek { width: 270px; }
+            .bow-3d { width: 100px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="snowflakes-container"></div>
+
+    <!-- --- PHASE 1: ENVELOPE --- -->
+    <section id="envelope-screen">
+        <div class="christmas-tree-background"></div>
+        <div class="envelope-wrapper" id="envelopeClick">
+            <div class="envelope">
+                <div class="envelope-flap"></div>
+                <div class="card-peek"></div>
+                <div class="envelope-body"></div>
+                
+                <!-- Ribbon on Envelope -->
+                <div class="env-ribbon-bow">
+                    <div class="bow-3d" style="transform: translate(-50%, -50%) scale(0.8);">
+                        <div class="bow-loop"></div>
+                        <div class="bow-loop right"></div>
+                        <div class="bow-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="open-hint">Click to open your Christmas gift 💝</p>
+    </section>
+
+    <!-- --- PHASE 2: MAIN CARD --- -->
+    <section id="card-screen">
+        <div class="card-background-illustration"></div>
+        <div class="tree-watermark">🎄</div>
+        
+        <div class="card-content">
+            <h1 class="handwritten-title" id="cardTitle">Merry Christmas</h1>
+            
+            <div class="photo-section" id="photoSection">
+                <div class="photo-container">
+                    <!-- 🖼️ PHOTO REPLACEMENT -->
+                    <img src="<a href="https://ibb.co/KjYkmWVh"><img src="https://i.ibb.co/wNTXY4pg/7be18e57be64a917cd8312c1501601c0.jpg" alt="7be18e57be64a917cd8312c1501601c0" border="0" /></a>"
+                    
+                    <div class="ribbon-wrapper">
+                        <div class="ribbon-horizontal"></div>
+                        <div class="bow-3d">
+                            <div class="bow-loop"></div>
+                            <div class="bow-loop right"></div>
+                            <div class="bow-center"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="message-section">
+                <p class="typewriter-text" id="typewriterMessage" data-text="Arwen, Merry Christmas!"></p>
+                <p class="subtitle-text" id="subtitle">愿Arwen小仙女的新年也充满欢乐、友爱、宁静与收获。</p>
+            </div>
+
+            <!-- Hand-drawn style decorations -->
+            <div class="decor" style="top:0; left:0; font-size: 3rem;">🎅</div>
+            <div class="decor" style="top:10px; right:10px; font-size: 2rem;">🎄</div>
+            <div class="decor" style="bottom:20px; left:20px; font-size: 2rem;">🔔</div>
+        </div>
+    </section>
+
+    <!-- AUDIO -->
+    <audio id="bgMusic" loop preload="auto">
+        <!-- 🎵 MUSIC REPLACEMENT - Link to a Christmas MP3 -->
+        <source src="https://m701.music.126.net/20251225023754/9b6decb74bfa25de1bfdf25266ff8b6c/jdymusic/obj/wo3DlMOGwrbDjj7DisKw/11723341022/6cb2/1acb/7dd3/b54c535c89999548d789d30ab79ac294.mp3?vuutv=q4X3rEBuUuzZk9I8k0heu+HR2qVD9UZXmmepql8SkL7HM171ameR5Y22HApDvuRzJXPvxGHAOOJMSI3vSE/kj1TmNZemhbLwA67pFxCvdBbVI7s1UzCpGj/ruGDgg3pEGBhLMWxIg/ydZ5ti5yu/bNyWLA/fKQr7iprIRYFYDJyivgriHf6v0mE13+MPXhKN9MzvYs+19gULs8dmQoVqG7lTlKVSslZwg6oGmXGTbXhlDiBLnD8lw48ZrKfTh4bbbr/f0BfWbyem/IVOsYSkT3rVPiwUnLnGDPOrEtI22iLbxM7xFH+EJSDQHp8L4L3rP5VVZtbKhsHATZFQupMsnlkfskGpv/uWEwwxy23HZWASFInWHvxvN+4MaC/kjWs4&cdntag=bWFyaz1vc193ZWIscXVhbGl0eV9zdGFuZGFyZA">
+    </audio>
+
+    <button id="musicToggle" class="music-control">
+        <span id="musicIcon">🎵</span>
+    </button>
+
+    <script>
+        // --- ❄️ SNOWFLAKE GENERATION ---
+        const snowContainer = document.getElementById('snowflakes-container');
+        const snowflakeChars = ['❄', '❅', '❆', '•'];
+        
+        function createSnowflake() {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.innerText = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+            
+            const size = Math.random() * 10 + 10 + 'px';
+            const left = Math.random() * 100 + 'vw';
+            const duration = Math.random() * 5 + 10 + 's';
+            const delay = Math.random() * 5 + 's';
+            
+            flake.style.fontSize = size;
+            flake.style.left = left;
+            flake.style.animationDuration = duration;
+            flake.style.animationDelay = delay;
+            flake.style.opacity = Math.random();
+            
+            snowContainer.appendChild(flake);
+            
+            setTimeout(() => flake.remove(), 15000);
+        }
+        setInterval(createSnowflake, 200);
+
+        // --- ✉️ ENVELOPE INTERACTION ---
+        const envScreen = document.getElementById('envelope-screen');
+        const cardScreen = document.getElementById('card-screen');
+        const envClick = document.getElementById('envelopeClick');
+        const music = document.getElementById('bgMusic');
+
+        envClick.addEventListener('click', () => {
+            envScreen.classList.add('opened');
+            
+            // Try Autoplay music
+            music.play().catch(() => console.log("Autoplay blocked"));
+            
+            setTimeout(() => {
+                envScreen.classList.add('hidden');
+                cardScreen.style.display = 'block';
+                startCardAnimations();
+            }, 1800);
+        });
+
+        // --- 🎁 CARD ANIMATIONS ---
+        function startCardAnimations() {
+            const title = document.getElementById('cardTitle');
+            const photo = document.getElementById('photoSection');
+            const sub = document.getElementById('subtitle');
+            
+            title.classList.add('fade-in-up');
+            
+            setTimeout(() => {
+                photo.classList.add('fade-in-up');
+            }, 500);
+
+            setTimeout(() => {
+                const typeElement = document.getElementById('typewriterMessage');
+                typeWriter(typeElement, typeElement.getAttribute('data-text'), 100, () => {
+                    sub.style.opacity = '1';
+                });
+            }, 1500);
+        }
+
+        function typeWriter(element, text, speed, callback) {
+            let i = 0;
+            element.innerHTML = '';
+            const cursor = document.createElement('span');
+            cursor.className = 'typing-cursor';
+            cursor.innerHTML = '|';
+            element.appendChild(cursor);
+
+            function type() {
+                if (i < text.length) {
+                    cursor.before(text.charAt(i));
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    cursor.remove();
+                    if(callback) callback();
+                }
+            }
+            type();
+        }
+
+        // --- 🎵 MUSIC CONTROL ---
+        const musicBtn = document.getElementById('musicToggle');
+        const musicIcon = document.getElementById('musicIcon');
+        
+        musicBtn.addEventListener('click', () => {
+            if (music.paused) {
+                music.play();
+                musicIcon.innerText = '⏸️';
+            } else {
+                music.pause();
+                musicIcon.innerText = '🎵';
+            }
+        });
+    </script>
+</body>
+</html>
